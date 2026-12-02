@@ -1,4 +1,6 @@
 #include "window_core_internal.h"
+#include "window/window_monitor_profiles.h"
+#include "window/window_mirror.h"
 
 BOOL WindowCore_ScheduleDisplayRestoreTimer(HWND hwnd, UINT delayMs) {
     if (!hwnd || !IsWindow(hwnd)) return FALSE;
@@ -82,6 +84,8 @@ void RestoreWindowPositionAfterSystemChange(HWND hwnd) {
             "Resuming deferred window position restore after fullscreen foreground window ended");
         g_displayRestoreDeferredForFullscreen = FALSE;
     }
+    WindowMonitorProfiles_HandleDisplayChange(hwnd);
+    WindowMirror_Sync(hwnd);
     RECT rect;
     if (!GetWindowRect(hwnd, &rect)) return;
     int width = rect.right - rect.left;

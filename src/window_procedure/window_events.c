@@ -11,6 +11,7 @@
 #include "taskbar_monitor.h"
 #include "timer/main_timer.h"
 #include "window/window_visual_effects.h"
+#include "window/window_mirror.h"
 #include "window/window_desktop_integration.h"
 #include "window_procedure/window_utils.h"
 #include "window_procedure/ole_drop_target.h"
@@ -63,6 +64,7 @@ BOOL HandleWindowCreate(HWND hwnd) {
  * @param hwnd Window handle being destroyed
  */
 void HandleWindowDestroy(HWND hwnd) {
+    WindowMirror_Shutdown();
     SaveWindowSettings(hwnd);
     CancelScheduledConfigSave(hwnd);
     

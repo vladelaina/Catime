@@ -4,6 +4,7 @@
  */
 
 #include "drawing_render_internal.h"
+#include "window/window_mirror.h"
 
 void PresentDrawingPaintFrame(PaintFrameContext* frame) {
     if (!frame) return;
@@ -102,6 +103,7 @@ void PresentDrawingPaintFrame(PaintFrameContext* frame) {
     UNREFERENCED_PARAMETER(oldBitmap);
 
     if (layeredUpdateSucceeded) {
+        WindowMirror_Present(memDC, rect.right, rect.bottom);
         g_renderDibCache.frameValid = TRUE;
         g_renderDibCache.frameWasScaleComposite = usedScaleComposite;
         g_renderDibCache.frameEditMode = CLOCK_EDIT_MODE;

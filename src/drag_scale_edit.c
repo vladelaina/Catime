@@ -4,6 +4,8 @@
  */
 
 #include "drag_scale_internal.h"
+#include "window/window_monitor_profiles.h"
+#include "window/window_mirror.h"
 #include "config.h"
 #include "window/window_desktop_integration.h"
 #include "window/window_placement.h"
@@ -104,6 +106,7 @@ void StartEditMode(HWND hwnd) {
     }
 
     CLOCK_EDIT_MODE = TRUE;
+    WindowMirror_SetEdit(TRUE);
     RefreshWindow(hwnd, TRUE);
     SetBlurBehind(hwnd, TRUE);
     SetClickThrough(hwnd, FALSE);
@@ -138,6 +141,7 @@ void EndEditMode(HWND hwnd) {
                    g_manualEditPosition.y - manualRect.top);
     }
     CLOCK_EDIT_MODE = FALSE;
+    WindowMirror_SetEdit(FALSE);
 
     SetBlurBehind(hwnd, FALSE);
     SetClickThrough(hwnd, TRUE);
@@ -155,10 +159,16 @@ void EndEditMode(HWND hwnd) {
     if (hasManualRect) {
         RestoreManualTopLeftAfterEditLayout(hwnd, &manualRect);
     }
-    SaveWindowSettings(hwnd);
+    MarkWindowSettingsDirty(WINDOW_SETTINGS_DIRTY_POSITION |
+                            WINDOW_SETTINGS_DIRTY_SCALE);
+    if (SaveWindowSettings(hwnd)) {
+        WindowMonitorProfiles_SaveAfterEdit(hwnd);
+    }
     ClearManualEditPosition();
     g_editModeForcedTopmost = FALSE;
     g_editModeTopmostOverride = FALSE;
+    /* A display change received during editing was deferred. */
+    RestoreWindowPositionAfterSystemChange(hwnd);
 }
 
 void MarkEditModeTopmostOverride(void) {
