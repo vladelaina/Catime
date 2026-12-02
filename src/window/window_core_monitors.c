@@ -56,7 +56,9 @@ void WindowCore_GetPrimaryMonitorInfo(MONITORINFO* info) {
     POINT point = {0, 0};
     HMONITOR monitor = MonitorFromPoint(point, MONITOR_DEFAULTTOPRIMARY);
     info->cbSize = sizeof(*info);
-    if (!GetMonitorInfo(monitor, info)) {
+    if (!GetMonitorInfo(monitor, info) ||
+        info->rcMonitor.right <= info->rcMonitor.left ||
+        info->rcMonitor.bottom <= info->rcMonitor.top) {
         info->rcMonitor.left = 0;
         info->rcMonitor.top = 0;
         info->rcMonitor.right = GetSystemMetrics(SM_CXSCREEN);
@@ -112,14 +114,22 @@ BOOL WindowCore_GetPersistentMonitorIdW(
     if (!displayName || !*displayName || !monitorId || monitorIdSize == 0) {
         return FALSE;
     }
-    DISPLAY_DEVICEW device = {0};
-    device.cb = sizeof(device);
     const wchar_t* value = displayName;
-    if (EnumDisplayDevicesW(
-            displayName, 0, &device,
-            EDD_GET_DEVICE_INTERFACE_NAME) && device.DeviceID[0] != L'\0') {
-        value = device.DeviceID;
+    wchar_t firstId[256] = {0};
+    DISPLAY_DEVICEW device = {0};
+    for (DWORD index = 0; index < 16; ++index) {
+        ZeroMemory(&device, sizeof(device));
+        device.cb = sizeof(device);
+        if (!EnumDisplayDevicesW(displayName, index, &device,
+                                 EDD_GET_DEVICE_INTERFACE_NAME)) break;
+        if (!device.DeviceID[0]) continue;
+        if (!firstId[0]) wcscpy_s(firstId, _countof(firstId), device.DeviceID);
+        if (device.StateFlags & DISPLAY_DEVICE_ACTIVE) {
+            value = device.DeviceID;
+            break;
+        }
     }
+    if (value == displayName && firstId[0]) value = firstId;
     if (wcslen(value) >= monitorIdSize) return FALSE;
     wcscpy_s(monitorId, monitorIdSize, value);
     return TRUE;
