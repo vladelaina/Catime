@@ -12,6 +12,14 @@ target_include_directories(window_placement_tests PRIVATE
 )
 add_test(NAME window_placement COMMAND window_placement_tests)
 
+add_executable(drag_outline_tests tests/drag_outline_tests.c)
+target_include_directories(drag_outline_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated"
+)
+target_link_libraries(drag_outline_tests PRIVATE user32 gdi32)
+add_test(NAME drag_outline COMMAND drag_outline_tests)
+
 add_executable(startup_policy_tests
     tests/startup_policy_tests.c
     src/startup_policy.c
@@ -311,6 +319,7 @@ target_link_libraries(tray_percent_font_tests PRIVATE gdi32 user32)
 add_test(NAME tray_percent_font COMMAND tray_percent_font_tests)
 
 set(_catime_test_targets
+    drag_outline_tests
     window_placement_tests
     startup_policy_tests
     startup_shortcut_tests
