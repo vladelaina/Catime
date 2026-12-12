@@ -7,6 +7,12 @@
 #include "config.h"
 #include "drawing/drawing_render.h"
 #include "log.h"
+#include <windowsx.h>
+
+static POINT QueuedMousePosition(void) {
+    DWORD position = GetMessagePos();
+    return (POINT){GET_X_LPARAM(position), GET_Y_LPARAM(position)};
+}
 
 void StartDragWindow(HWND hwnd) {
     if (!CLOCK_EDIT_MODE || CLOCK_IS_DRAGGING) {
@@ -26,8 +32,14 @@ void StartDragWindow(HWND hwnd) {
     }
 
     POINT cursorPos;
-    if (!GetCursorPos(&cursorPos) ||
-        !SetDragAnchorFromCurrentWindow(hwnd, cursorPos)) {
+    if (BeginDragOutline()) {
+        cursorPos = QueuedMousePosition();
+    } else if (!GetCursorPos(&cursorPos)) {
+        ReleaseCapture();
+        return;
+    }
+    if (!SetDragAnchorFromCurrentWindow(hwnd, cursorPos)) {
+        EndDragOutline();
         ReleaseCapture();
         LOG_WARNING("Failed to initialize edit-mode drag anchor");
         return;
@@ -73,7 +85,21 @@ void EndDragWindow(HWND hwnd) {
     if (!CLOCK_IS_DRAGGING) {
         return;
     }
+    if (IsDragOutlineActive()) {
+        POINT release = QueuedMousePosition();
+        EndDragOutline();
+        BOOL changed = GetCapture() == hwnd && g_dragAnchorValid && IsValidDragScaleWindow(hwnd) &&
+            (release.x != g_dragStartCursorPos.x || release.y != g_dragStartCursorPos.y) &&
+            ApplyDragPositionForCursor(hwnd, release);
+        FinishDragWindow(hwnd, changed, TRUE, FALSE);
+        return;
+    }
     FinishDragWindow(hwnd, TRUE, TRUE, TRUE);
+}
+
+void CancelWindowDrag(HWND hwnd) {
+    if (IsDragOutlineActive()) FinishDragWindow(hwnd, FALSE, TRUE, FALSE);
+    else EndDragWindow(hwnd);
 }
 
 void CancelDragForScale(HWND hwnd) {
@@ -85,7 +111,7 @@ void CancelDragForScale(HWND hwnd) {
 }
 
 /* Absolute cursor anchoring keeps movement aligned when mouse messages coalesce. */
-static BOOL HandleDragWindowInternal(HWND hwnd, BOOL leftButtonDown) {
+static BOOL HandleDragWindowInternal(HWND hwnd, BOOL leftButtonDown, BOOL mouseMessage) {
     if (!CLOCK_EDIT_MODE || !CLOCK_IS_DRAGGING) {
         return FALSE;
     }
@@ -107,7 +133,9 @@ static BOOL HandleDragWindowInternal(HWND hwnd, BOOL leftButtonDown) {
     }
 
     POINT currentPos;
-    if (!GetCursorPos(&currentPos)) {
+    if (IsDragOutlineActive() && mouseMessage) {
+        currentPos = QueuedMousePosition();
+    } else if (!GetCursorPos(&currentPos)) {
         return TRUE;
     }
     if (!g_dragAnchorValid &&
@@ -115,6 +143,10 @@ static BOOL HandleDragWindowInternal(HWND hwnd, BOOL leftButtonDown) {
         return TRUE;
     }
 
+    if (IsDragOutlineActive()) {
+        RequestDragOutline(hwnd, currentPos);
+        return TRUE;
+    }
     int deltaFromLastX = currentPos.x - CLOCK_LAST_MOUSE_POS.x;
     int deltaFromLastY = currentPos.y - CLOCK_LAST_MOUSE_POS.y;
     if (deltaFromLastX == 0 && deltaFromLastY == 0) {
@@ -125,9 +157,9 @@ static BOOL HandleDragWindowInternal(HWND hwnd, BOOL leftButtonDown) {
 }
 
 BOOL HandleDragWindowWithButtonState(HWND hwnd, BOOL leftButtonDown) {
-    return HandleDragWindowInternal(hwnd, leftButtonDown);
+    return HandleDragWindowInternal(hwnd, leftButtonDown, TRUE);
 }
 
 BOOL HandleDragWindow(HWND hwnd) {
-    return HandleDragWindowInternal(hwnd, IsLeftButtonPhysicallyDown());
+    return HandleDragWindowInternal(hwnd, IsLeftButtonPhysicallyDown(), FALSE);
 }

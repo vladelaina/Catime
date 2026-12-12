@@ -238,7 +238,7 @@ LRESULT HandleContextMenu(HWND hwnd, WPARAM wp, LPARAM lp) {
 LRESULT HandleCaptureChanged(HWND hwnd, WPARAM wp, LPARAM lp) {
     (void)wp;
     if ((HWND)lp != hwnd && CLOCK_IS_DRAGGING) {
-        EndDragWindow(hwnd);
+        CancelWindowDrag(hwnd);
     }
     if ((HWND)lp != hwnd && g_pendingEditExitRightClick) {
         g_pendingEditExitRightClick = FALSE;
@@ -248,7 +248,7 @@ LRESULT HandleCaptureChanged(HWND hwnd, WPARAM wp, LPARAM lp) {
 
 LRESULT HandleCancelMode(HWND hwnd, WPARAM wp, LPARAM lp) {
     if (CLOCK_IS_DRAGGING) {
-        EndDragWindow(hwnd);
+        CancelWindowDrag(hwnd);
     }
     ClearPendingEditExitRightClick(hwnd);
     return DefWindowProc(hwnd, WM_CANCELMODE, wp, lp);
