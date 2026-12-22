@@ -1,8 +1,8 @@
-<a href="https://store.steampowered.com/app/5438180/vlaina/">
+<a href="https://store.steampowered.com/app/5438180?utm_source=github_catime">
   <img width="920" height="430" alt="A game by the author" src="https://github.com/user-attachments/assets/a099f838-c516-490e-a038-4450ba07afb0" />
 </a>
 
-# ⇑🎮 A game by the author: [vlaina](https://store.steampowered.com/app/5438180/vlaina/)
+# ⇑🎮 A game by the author: [vlaina](https://store.steampowered.com/app/5438180?utm_source=github_catime)
 
 
 <div align="center">
