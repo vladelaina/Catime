@@ -4,6 +4,8 @@
  */
 
 #include "window_core_internal.h"
+#include "window/window_monitor_profiles.h"
+#include "window/window_mirror.h"
 
 int CLOCK_BASE_WINDOW_WIDTH = 200;
 int CLOCK_BASE_WINDOW_HEIGHT = 100;
@@ -75,6 +77,7 @@ HWND CreateMainWindow(HINSTANCE hInstance, int nCmdShow) {
     } else {
         extendedStyle |= WS_EX_NOACTIVATE;
     }
+    WindowMonitorProfiles_InitializeForStartup();
     int initialWidth = ScaleWindowDimensionClamped(
         CLOCK_BASE_WINDOW_WIDTH, CLOCK_WINDOW_SCALE);
     int initialHeight = ScaleWindowDimensionClamped(
@@ -93,6 +96,7 @@ HWND CreateMainWindow(HINSTANCE hInstance, int nCmdShow) {
     }
     InitializeTrayAndAnimation(hwnd, hInstance);
     ApplyInitialWindowState(hwnd, nCmdShow);
+    WindowMirror_Sync(hwnd);
     if (g_pendingSystemPositionRestore) {
         WindowCore_ScheduleDisplayRestoreTimer(
             hwnd, DISPLAY_RESTORE_DELAY_MS);
