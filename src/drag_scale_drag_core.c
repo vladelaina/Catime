@@ -32,6 +32,12 @@ BOOL ApplyDragPositionForCursor(HWND hwnd, POINT cursorPos) {
 
 void FinishDragWindow(HWND hwnd, BOOL saveSettings,
                       BOOL refreshAfterDrag, BOOL applyFinalPosition) {
+    if (IsDragOutlineActive()) {
+        /* An interrupted preview has not moved the clock. Only WM_LBUTTONUP commits it. */
+        EndDragOutline();
+        applyFinalPosition = FALSE;
+        saveSettings = FALSE;
+    }
     if (applyFinalPosition && CLOCK_IS_DRAGGING && g_dragAnchorValid &&
         IsValidDragScaleWindow(hwnd)) {
         POINT finalCursor = {0};

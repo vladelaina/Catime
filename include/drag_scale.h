@@ -73,6 +73,8 @@ void StartDragWindow(HWND hwnd);
  * @details Releases capture and refreshes window
  */
 void EndDragWindow(HWND hwnd);
+/** End a cancelled drag without committing a pending outline. */
+void CancelWindowDrag(HWND hwnd);
 
 /** Record the current rectangle as the latest user-selected edit position. */
 void MarkManualEditWindowPosition(HWND hwnd);

@@ -120,9 +120,12 @@ void EndEditMode(HWND hwnd) {
     BOOL hadActiveDrag = CLOCK_IS_DRAGGING;
     if (hadActiveDrag) {
         /* A missed button-up must not snap to a later right-click point. */
+        BOOL movedLive = !IsDragOutlineActive();
         FinishDragWindow(hwnd, FALSE, FALSE, IsLeftButtonPhysicallyDown());
-        CLOCK_WINDOW_POSITION_MANUAL = TRUE;
-        MarkWindowSettingsDirty(WINDOW_SETTINGS_DIRTY_POSITION);
+        if (movedLive) {
+            CLOCK_WINDOW_POSITION_MANUAL = TRUE;
+            MarkWindowSettingsDirty(WINDOW_SETTINGS_DIRTY_POSITION);
+        }
     }
     ApplyPendingScaleTarget(hwnd);
     StopScaleApplyTimer(hwnd);

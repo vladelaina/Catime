@@ -84,6 +84,10 @@ void ForceClearPendingScaleResizeAnchor(void);
 BOOL IsPostScaleResizeAnchorActive(HWND hwnd);
 
 BOOL ApplyDragPositionForCursor(HWND hwnd, POINT cursorPos);
+BOOL BeginDragOutline(void);
+BOOL IsDragOutlineActive(void);
+void RequestDragOutline(HWND hwnd, POINT cursor);
+void EndDragOutline(void);
 void FinishDragWindow(HWND hwnd, BOOL saveSettings,
                       BOOL refreshAfterDrag, BOOL applyFinalPosition);
 void CancelDragForScale(HWND hwnd);
